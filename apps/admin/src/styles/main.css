@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   中华宗亲汇 · 管理后台设计系统
+   目标：高信息密度、快速定位、明确操作反馈
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --china-red: #9e1b1e;
+  --champagne: #c4a46a;
+  --warm-white: #fdfbf7;
+  --ivory: #f7f2e9;
+  --ink: #1f1b18;
+  --line: #e8e0d4;
+}
+
+:root {
+  --el-color-primary: #9e1b1e;
+  --el-color-primary-light-3: #b15456;
+  --el-color-primary-light-5: #c67d7e;
+  --el-color-primary-light-7: #dba6a7;
+  --el-color-primary-light-9: #f9eded;
+  --el-color-primary-dark-2: #86171a;
+  --el-border-radius-base: 6px;
+  --el-font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --el-text-color-primary: #1f1b18;
+  --el-border-color: #e8e0d4;
+  --el-table-header-bg-color: #faf7f1;
+  --el-table-row-hover-bg-color: #fdf6f5;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  background: #f4f1eb;
+  color: #1f1b18;
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--china-red);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .admin-card {
+    @apply rounded-lg border border-line bg-white p-4 shadow-[0_1px_2px_rgba(31,27,24,.04)];
+  }
+
+  .admin-stat-card {
+    @apply rounded-lg border border-line bg-white px-4 py-3 transition-colors hover:border-champagne-light;
+  }
+
+  .admin-section-label {
+    @apply px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint;
+  }
+
+  .admin-nav-link {
+    @apply flex min-h-9 items-center rounded-md px-2.5 text-[13px] text-ink-soft transition-colors hover:bg-china-light hover:text-china;
+  }
+
+  .admin-nav-link.router-link-exact-active {
+    @apply bg-china-light font-semibold text-china;
+    box-shadow: inset 2px 0 0 var(--china-red);
+  }
+
+  .admin-toolbar {
+    @apply flex flex-wrap items-center gap-2 rounded-lg border border-line bg-white p-2.5;
+  }
+
+  .admin-filter-panel {
+    @apply flex flex-wrap items-end gap-2 rounded-lg border border-line bg-white p-3;
+  }
+
+  .admin-table-panel {
+    @apply overflow-hidden rounded-lg border border-line bg-white;
+  }
+
+  .admin-panel-title {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5 text-sm font-semibold;
+  }
+
+  .admin-pagination {
+    @apply flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2;
+  }
+
+  .admin-todo-row {
+    @apply flex min-h-10 items-center justify-between gap-2 rounded-md border border-line px-3 text-[13px] transition-colors hover:border-china hover:bg-china-light;
+  }
+}
+
+/* 表格：紧凑行高 + 固定表头视觉，提升长列表扫描效率 */
+.el-table {
+  font-size: 12px;
+  --el-table-border-color: #eee8dd;
+}
+.el-table th.el-table__cell {
+  padding: 7px 0;
+  font-weight: 600;
+  color: #5c544d;
+  white-space: nowrap;
+}
+.el-table td.el-table__cell {
+  padding: 6px 0;
+}
+.el-table .cell {
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+/* 表单与按钮：统一收紧至 32px 控件高度 */
+.el-button {
+  min-height: 30px;
+  padding: 5px 12px;
+  font-size: 12px;
+}
+.el-button--large {
+  min-height: 36px;
+}
+.el-button--small {
+  min-height: 26px;
+  padding: 4px 9px;
+}
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  min-height: 32px;
+  font-size: 12px;
+}
+.el-form-item {
+  margin-bottom: 14px;
+}
+.el-form-item__label {
+  font-size: 12px;
+  color: #5c544d;
+}
+.el-dialog {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.el-dialog__header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--line);
+  margin-right: 0;
+}
+.el-dialog__body {
+  padding: 18px 20px;
+}
+.el-dialog__footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+.el-pagination {
+  font-size: 12px;
+}
+.el-alert {
+  font-size: 12px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-scroll > table {
+  min-width: 640px;
+}
+
+/* 细腻滚动条，减少后台长时间操作的视觉噪声 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #dcd3c5;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (max-width: 640px) {
+  .admin-card {
+    padding: 12px;
+  }
+  .el-table th.el-table__cell,
+  .el-table td.el-table__cell {
+    padding: 5px 0;
+  }
+}

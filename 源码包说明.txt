@@ -1,0 +1,54 @@
+中华宗亲汇 Web V1.1 — 完整源码包
+=====================================
+
+打包日期：2026-12-03
+基于版本：v1.0（2026-12-01）之后的全部本地源码与文档变更
+
+【v1.1 相对 v1.0 的更新】
+- 12-02 前台 UI 全面升级：设计令牌（深中国红/香槟金/暖白）、宣纸窗棂纹理、印章图形、
+  统一筛选栏/卡片/分页；首页各栏目改为读取真实 API；登录注册、会员中心与 9 大栏目页改版。
+- 12-02 后台 UI 升级：可折叠侧边栏（localStorage 持久化）、紧凑顶栏、仪表盘重排、
+  表格/表单/按钮/状态标签全局收紧；未改动 API、数据库、权限与业务提交逻辑。
+- 12-02 生产发布：前后台静态资源已替换为新版，入口哈希
+  index-DPYb2mWe.js / index-eKnF9r1d.css（前台）、index-BtcWv8Cb.js / index-MHCKVjUo.css（后台）。
+- 新增百家姓内容矩阵规范与王姓专题 5 篇（起源、郡望、堂号、迁徙、家谱），
+  已同步发布到生产并通过审核；相关栏目规划、上线部署记录、运营接手方案已更新。
+- 验证：typecheck / lint / format:check 通过，build 通过，单测 64/64，Playwright 114/114。
+
+【包含内容】
+- apps/server   NestJS API 服务端（全部业务模块、RBAC、审计、备份、Prisma schema 与迁移、种子脚本）
+- apps/web      Vue 3 前台（首页与 9 大栏目、社区/姓氏/族谱/组织/企业/公益/活动/文化）
+- apps/admin    Vue 3 管理后台（26 个管理模块）
+- packages/     shared-types / shared-utils / api-client 三个共享包
+- tests/        Vitest 集成测试（64 项）与 Playwright 移动端测试（114 项）
+- docs/         规划、设计、验收、进度、交付清单、运维手册与内容矩阵文档
+- scripts/      证书生成、备份、恢复演练脚本
+- docker/       Dockerfile、Nginx 配置、启动入口
+- docker-compose.yml / docker-compose.prod.yml
+- 配置文件模板、package.json / package-lock.json、测试配置
+
+【不包含（出于安全与体积考虑）】
+- node_modules（执行 npm install --legacy-peer-deps 安装）
+- 各 dist/ 构建产物（执行 npm run build 生成）
+- 所有 .env 密钥文件（仅保留 .env.example 与 .env.production.example 模板）
+- certs/ 证书、backups/ 数据库备份、ui-review/ 截图、test-results* 测试临时产物
+- zqh-images / zqh-source 等镜像分卷与临时打包文件、*.tsbuildinfo 缓存
+
+【本地启动】
+  npm install --legacy-peer-deps
+  cp .env.example .env                 # 填写本地配置
+  docker compose up -d postgres redis
+  npm run prisma:migrate
+  npm run prisma:seed
+  npm run dev
+
+访问：前台 http://localhost:5175，后台 http://localhost:5176，API http://localhost:3000/api/v1
+
+【生产部署】
+参见 docs/operations/部署手册.md 与 docs/operations/上线部署记录.md
+生产环境变量模板：.env.production.example（密钥需用 openssl rand 生成）
+
+【集成测试】
+先启动 API 服务，再执行 npm test；移动端测试执行 npm run test:mobile
+
+详细文档见 README.md 与 docs/ 目录。

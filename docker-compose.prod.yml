@@ -1,0 +1,119 @@
+# 中华宗亲汇 — 生产编排
+# 启动：cp .env.production.example .env.production && 编辑密钥 && 放置 certs/ 证书
+#       docker compose -f docker-compose.prod.yml up -d --build
+# 说明：front desk https://域名/（80→443 跳转）；admin https://域名:8443/；API 经网关 /api 反代，不对外暴露。
+# 关键：显式 name，确保生产卷与开发卷（同一目录默认项目名）完全隔离，绝不共用数据库。
+
+name: zhongqin-hui-prod
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zqh-postgres-prod
+    restart: unless-stopped
+    # 所有密钥只从 .env.production 读取，绝不从开发 .env 插值，避免误用开发口令。
+    env_file:
+      - .env.production
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zqh -d zhongqin_hui"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - zqh
+    # 生产不映射数据库端口到宿主机，减少攻击面；如需运维直连请用 docker compose exec。
+
+  redis:
+    image: redis:7-alpine
+    container_name: zqh-redis-prod
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - zqh
+
+  server:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: server
+      args:
+        VITE_WEB_URL: ${VITE_WEB_URL:-https://localhost/}
+    image: zhongqin-hui/server:1.0.0
+    container_name: zqh-server-prod
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # 数据库/Redis/JWT/管理员口令与容器内路径全部来自 .env.production，
+    # 不在 compose 里用 ${...} 插值，避免误读同目录的开发 .env。
+    env_file:
+      - .env.production
+    volumes:
+      - app_data:/app/apps/server/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>r.ok?process.exit(0):process.exit(1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - zqh
+
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: gateway
+      args:
+        VITE_WEB_URL: ${VITE_WEB_URL:-https://localhost/}
+    image: zhongqin-hui/gateway:1.0.0
+    container_name: zqh-gateway-prod
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8443:8443"
+      # 本地 HTTP 预览端口（自签证书环境下无需信任证书即可查看生产构建产物）
+      - "9090:9090"
+      - "9091:9091"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+    healthcheck:
+      # 80 端口会 301 跳转到 HTTPS，wget 跟随跳转会因自签证书校验失败；
+      # 这里只检查 nginx 的 443 TLS 端口是否在监听，不校验证书链。
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 443"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - zqh
+
+volumes:
+  postgres_data:
+  redis_data:
+  app_data:
+
+networks:
+  zqh:
+    driver: bridge

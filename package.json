@@ -1,0 +1,48 @@
+{
+  "name": "zhongqin-hui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "中华宗亲汇 - 全国性姓氏宗亲综合社区平台",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web,admin -c red,green,blue \"npm:dev:server\" \"npm:dev:web\" \"npm:dev:admin\"",
+    "dev:server": "npm run dev -w @zqh/server",
+    "dev:web": "npm run dev -w @zqh/web",
+    "dev:admin": "npm run dev -w @zqh/admin",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint \"apps/**/*.{ts,vue}\" \"packages/**/*.ts\"",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier --write \"{apps,packages,docs}/**/*.{ts,vue,json,md}\" \"*.{json,md}\"",
+    "format:check": "prettier --check \"{apps,packages,docs}/**/*.{ts,vue,json,md}\" \"*.{json,md}\"",
+    "verify": "npm run typecheck && npm run lint && npm run format:check",
+    "test": "vitest run --config vitest.config.ts",
+    "test:watch": "vitest --config vitest.config.ts",
+    "test:mobile": "playwright test --config playwright.config.ts",
+    "test:mobile:ui": "playwright test --config playwright.config.ts --ui",
+    "prisma:generate": "npm run prisma:generate -w @zqh/server",
+    "prisma:migrate": "npm run prisma:migrate -w @zqh/server",
+    "prisma:seed": "npm run prisma:seed -w @zqh/server",
+    "docker:dev": "docker compose up -d postgres redis",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^8.57.1",
+    "eslint-plugin-vue": "^9.32.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.2.7",
+    "vue-eslint-parser": "^9.4.3"
+  },
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  }
+}
